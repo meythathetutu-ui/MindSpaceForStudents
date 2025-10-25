@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MindSpace</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Quicksand', sans-serif;
+      background: #F9D7E4;
+      color: #444;
+    }
+    h1, h2 {
+      font-family: 'Playfair Display', serif;
+      color: #2e4d36;
+    }
+    a { color: #9ACCA6; text-decoration: none; }
+
+    header.hero {
+      background: linear-gradient(#F9D7E4 0%, #9ACCA6 100%);
+      text-align: center;
+      padding: 4rem 1rem;
+    }
+    header.hero h1 {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+    header.hero p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+    }
+    .input-area {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .input-area input {
+      width: 60%;
+      max-width: 400px;
+      padding: 0.9rem 1.2rem;
+      border-radius: 30px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+    }
+    .input-area button {
+      background: #9ACCA6;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      padding: 0.9rem 1.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .input-area button:hover {
+      background: #80b78e;
+    }
+    section {
+      background: white;
+      margin: 2rem auto;
+      padding: 2rem;
+      max-width: 750px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    section h2 {
+      text-align: center;
+      margin-top: 0;
+    }
+    .feed ul {
+      list-style: none;
+      padding: 0;
+    }
+    .feed li {
+      background: #f5f5f5;
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .feed button {
+      background: #F9D7E4;
+      border: 2px solid #9ACCA6;
+      border-radius: 20px;
+      padding: 0.4rem 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .feed button:hover {
+      background: #9ACCA6;
+      color: white;
+    }
+    .worry-space {
+      background: white;
+      margin: 2rem auto;
+      padding: 2rem;
+      max-width: 750px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .worry {
+      background: #f5f5f5;
+      padding: 1rem;
+      border-radius: 12px;
+      margin: 1rem 0;
+    }
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: 0.9rem;
+      color: #555;
+      background: #fff;
+    }
+    footer small {
+      display: block;
+      margin-top: 0.5rem;
+      color: #888;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="hero">
+    <h1>🌿 MindSpace 🌸</h1>
+    <p>A safe corner for students to share worries & support each other 💌</p>
+    <div class="input-area">
+      <input id="worryInput" type="text" placeholder="Type your worry here… (anonymous)" />
+      <button id="sendBtn">Send</button>
+    </div>
+  </header>
+
+  <section class="about">
+    <h2>Why MindSpace?</h2>
+    <p>
+      Your mental health matters. 💚  
+      This space was created to help students anonymously release their worries,
+      while giving others the chance to listen and respond with kindness.
+      Together we build comfort, understanding, and hope. 🌱
+    </p>
+  </section>
+
+  <section class="feed">
+    <h2>Community Worries & Support</h2>
+    <ul id="posts">
+      <li>
+        <span class="worry-text">“Exams are overwhelming me…”</span>
+        <button class="replyBtn">Reply</button>
+      </li>
+      <li>
+        <span class="worry-text">“I feel homesick and alone.”</span>
+        <button class="replyBtn">Reply</button>
+      </li>
+      <li>
+        <span class="worry-text">“I can’t balance school and activities.”</span>
+        <button class="replyBtn">Reply</button>
+      </li>
+    </ul>
+  </section>
+
+  <section class="worry-space">
+    <h2>Worry Space 💭</h2>
+    <div id="worrySpace"></div>
+  </section>
+
+  <footer>
+    <p>Made with 💚 for students everywhere.</p>
+    <small>Credits: arujan · berrin · idil · sundus · aysha · ilhan · meytha</small>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA3HrjfKhhoBL5z_eImifYTeF-TZpwDPuQ",
+      authDomain: "mindspace-36772.firebaseapp.com",
+      projectId: "mindspace-36772",
+      storageBucket: "mindspace-36772.firebasestorage.app",
+      messagingSenderId: "797705200677",
+      appId: "1:797705200677:web:77f3df52732a1785030bcc"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const worriesRef = collection(db, "worries");
+
+    const sendBtn = document.getElementById("sendBtn");
+    const worryInput = document.getElementById("worryInput");
+    const worrySpace = document.getElementById("worrySpace");
+    const replyButtons = document.querySelectorAll(".replyBtn");
+
+    sendBtn.addEventListener("click", async () => {
+      const text = worryInput.value.trim();
+      if (text) {
+        await addDoc(worriesRef, {
+          message: text,
+          timestamp: Date.now()
+        });
+        worryInput.value = "";
+      }
+    });
+
+    replyButtons.forEach(btn => {
+      btn.addEventListener("click", async (e) => {
+        const parentText = e.target.parentElement.querySelector(".worry-text").textContent;
+        const reply = prompt("Type your supportive reply 💬");
+        if (reply) {
+          await addDoc(worriesRef, {
+            message: `${parentText} ↳ ${reply}`,
+            timestamp: Date.now()
+          });
+        }
+      });
+    });
+
+    const q = query(worriesRef, orderBy("timestamp", "desc"));
+    onSnapshot(q, (snapshot) => {
+      worrySpace.innerHTML = "";
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        const div = document.createElement("div");
+        div.className = "worry";
+        div.textContent = data.message;
+        worrySpace.appendChild(div);
+      });
+    });
+  </script>
+</body>
+</html>
